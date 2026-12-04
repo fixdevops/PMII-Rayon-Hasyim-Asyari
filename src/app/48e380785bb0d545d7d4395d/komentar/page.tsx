@@ -11,6 +11,7 @@ interface KomentarRow {
   isi: string
   parent_id: string | null
   created_at: string
+  kegiatan?: { slug: string | null; judul: string } | null
 }
 
 export default function AdminKomentarPage() {
@@ -23,7 +24,7 @@ export default function AdminKomentarPage() {
     setLoading(true)
     const { data } = await supabase
       .from('komentar')
-      .select('*')
+      .select('*, kegiatan(slug, judul)')
       .order('created_at', { ascending: false })
     setList(data ?? [])
     setLoading(false)
@@ -64,7 +65,7 @@ export default function AdminKomentarPage() {
     return (
       k.nama.toLowerCase().includes(q) ||
       k.isi.toLowerCase().includes(q) ||
-      k.kegiatan_id.toLowerCase().includes(q)
+      (k.kegiatan?.judul ?? '').toLowerCase().includes(q)
     )
   })
 
@@ -156,14 +157,14 @@ export default function AdminKomentarPage() {
                     {/* Kegiatan ID */}
                     <td className="px-4 py-3 hidden md:table-cell">
                       <Link
-                        href={`/news/${k.kegiatan_id}`}
+                        href={`/news/${k.kegiatan?.slug ?? k.kegiatan_id}`}
                         target="_blank"
                         className="text-[#1a1a1a] underline underline-offset-2 hover:text-[#333] text-xs truncate block max-w-[140px]"
-                        title={k.kegiatan_id}
+                        title={k.kegiatan?.judul ?? k.kegiatan_id}
                       >
-                        {k.kegiatan_id.length > 20
-                          ? k.kegiatan_id.slice(0, 20) + '...'
-                          : k.kegiatan_id}
+                        {(k.kegiatan?.judul ?? k.kegiatan_id).length > 20
+                          ? (k.kegiatan?.judul ?? k.kegiatan_id).slice(0, 20) + '...'
+                          : (k.kegiatan?.judul ?? k.kegiatan_id)}
                       </Link>
                     </td>
 

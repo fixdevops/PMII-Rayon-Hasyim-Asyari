@@ -304,11 +304,13 @@ export function KomentarSection({ kegiatanId }: Props) {
   const [replyIsi, setReplyIsi] = useState('')
   const [submittingReply, setSubmittingReply] = useState(false)
 
-  // Admin state (checked client-side)
+  // Admin state (checked via Supabase Auth session)
   const [isAdmin, setIsAdmin] = useState(false)
 
   useEffect(() => {
-    setIsAdmin(localStorage.getItem('admin_logged_in') === 'true')
+    import('@/lib/auth').then(({ getAdminProfile }) => {
+      getAdminProfile().then(profile => setIsAdmin(!!profile))
+    })
 
     fetch(`/api/komentar?kegiatan_id=${encodeURIComponent(kegiatanId)}`)
       .then((r) => r.ok ? r.json() : Promise.resolve([]))
@@ -385,10 +387,12 @@ export function KomentarSection({ kegiatanId }: Props) {
   async function handleDelete(id: string) {
     if (!confirm('Hapus komentar ini?')) return
     try {
-      await fetch(`/api/komentar/${id}`, {
-        method: 'DELETE',
-        headers: { Authorization: 'Bearer rayon-admin-2025' },
-      })
+      const { supabase } = await import('@/lib/supabase')
+      const { error } = await supabase.from('komentar').delete().eq('id', id)
+      if (error) {
+        alert('Gagal menghapus komentar: ' + error.message)
+        return
+      }
 
       // Remove from state (including nested replies)
       function removeKomentar(list: Komentar[]): Komentar[] {

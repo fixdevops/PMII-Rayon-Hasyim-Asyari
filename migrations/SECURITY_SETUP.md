@@ -6,15 +6,34 @@ dihapus.
 
 ## 1. Jalankan migration
 
+**Urutan wajib:** jalankan `004_supabase_auth_rls.sql` dulu, kemudian `005_rls_fixes.sql`.
+
 1. Buka Supabase Dashboard → **SQL Editor** → **New query**.
 2. Copy seluruh isi `migrations/004_supabase_auth_rls.sql`.
 3. Klik **Run**. Pastikan tidak ada error.
-4. Cek cepat:
+4. Ulangi langkah 1–3 untuk `migrations/005_rls_fixes.sql`.
+5. Cek cepat:
    ```sql
    select tablename, policyname from pg_policies
    where schemaname = 'public'
    order by tablename, policyname;
    ```
+
+Tabel yang diharapkan punya policy (setelah 004 + 005):
+
+| Tabel | Policy |
+| --- | --- |
+| `admin_users` | `admin_users_admin_all`, `admin_users_select_self` |
+| `anggota` | `anggota_admin_all`, `anggota_public_read` |
+| `apresiasi` | `apresiasi_admin_all`, `apresiasi_public_insert`, `apresiasi_public_read` |
+| `galeri` | `galeri_admin_all`, `galeri_public_read` |
+| `galeri_foto` | `galeri_foto_admin_all`, `galeri_foto_public_read` |
+| `kegiatan` | `kegiatan_admin_all`, `kegiatan_penulis_all`, `kegiatan_public_read` |
+| `komentar` | `komentar_admin_all`, `komentar_public_insert`, `komentar_public_read` |
+| `kursus` | `kursus_admin_all`, `kursus_public_read` |
+| `penulis` | `penulis_admin_all`, `penulis_select_self` |
+| `profil_firzan` | `profil_firzan_admin_all`, `profil_firzan_public_read` |
+| `twibbon` | `twibbon_admin_all`, `twibbon_public_read` |
 
 ## 2. Buat akun admin di Supabase Auth
 

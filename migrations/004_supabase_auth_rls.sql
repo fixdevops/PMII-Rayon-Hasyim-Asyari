@@ -367,11 +367,8 @@ begin
   end loop;
 end $$;
 
-alter table storage.objects enable row level security;
-
--- (storage.objects RLS sudah aktif secara default di Supabase; baris di atas
---  hanya memastikan. Kalau role SQL Editor tidak punya izin ALTER, baris ini
---  boleh dihapus tanpa mengurangi keamanan.)
+-- storage.objects RLS sudah aktif secara default di Supabase, jadi tidak perlu
+-- di-enable ulang di sini.
 
 create policy media_public_read on storage.objects
   for select to anon, authenticated

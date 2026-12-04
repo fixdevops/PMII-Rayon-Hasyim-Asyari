@@ -304,11 +304,32 @@ export default function TwibbonEditor({
     downloadResult()
   }
 
-  function shareToInstagram() {
+  async function shareToInstagram() {
     if (!result) return
-    // Jalankan download & buka Instagram langsung dari gesture user supaya tidak diblokir popup blocker.
+
+    void copyCaption()
+
+    const blob = dataUrlToBlob(result)
+    const file = new File([blob], 'twibbon-pmii.jpg', { type: 'image/jpeg' })
+
+    // Web Share API dengan file — satu-satunya cara dari browser yang bisa
+    // membuka share sheet native. User pilih Instagram dari share sheet,
+    // lalu di Instagram pilih Post (bukan Stories).
+    if (navigator.share && navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: "Twibbon PMII Rayon Hasyim Asy'ari",
+          text: captionFinal,
+        })
+        return
+      } catch (err) {
+        if ((err as Error).name === 'AbortError') return
+      }
+    }
+
+    // Fallback: download otomatis, user upload manual dari galeri
     downloadResult()
-    window.open('https://www.instagram.com/', '_blank')
   }
 
   function resetAll() {
@@ -606,24 +627,54 @@ export default function TwibbonEditor({
                   }}
                 >
                   <span className="material-symbols-outlined text-[18px]">photo_camera</span>
-                  Instagram
+                  Post ke Instagram
                 </button>
               </div>
 
               {copied && (
                 <div className="bg-green-50 border border-green-100 rounded-xl p-3 text-xs text-green-700 flex items-center gap-2">
                   <span className="material-symbols-outlined text-[17px] flex-shrink-0">check_circle</span>
-                  <p>Caption Instagram sudah tersalin. Tinggal paste saat upload.</p>
+                  <p>Caption sudah tersalin otomatis — tinggal paste saat upload.</p>
                 </div>
               )}
 
-              <div className="bg-blue-50 border border-blue-100 rounded-xl p-3.5 text-xs text-blue-700 flex gap-2">
-                <span className="material-symbols-outlined text-[17px] flex-shrink-0 mt-0.5">info</span>
-                <p>
-                  Tombol <strong>Download</strong>, <strong>Bagikan</strong>, dan <strong>Instagram</strong>{' '}
-                  otomatis menyalin caption. Caption akan tetap ikut saat kamu upload ke Instagram —
-                  tinggal paste.
-                </p>
+              {/* Panduan upload Instagram */}
+              <div className="rounded-xl border border-gray-200 overflow-hidden">
+                <div className="px-3.5 py-2.5 bg-gray-50 border-b border-gray-200 flex items-center gap-2">
+                  <span className="material-symbols-outlined text-[15px]" style={{ color: '#dc2743' }}>
+                    photo_camera
+                  </span>
+                  <p className="text-xs font-bold text-[#1a1a1a]">Cara post ke Instagram</p>
+                </div>
+                <div className="px-3.5 py-3 space-y-2">
+                  <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wide">📱 HP Android / iPhone</p>
+                  <ol className="text-[11px] text-gray-600 space-y-1.5 list-none pl-0">
+                    <li className="flex gap-2">
+                      <span className="font-bold text-[#dc2743] flex-shrink-0">1.</span>
+                      Ketuk <strong>Post ke Instagram</strong> — muncul share sheet.
+                    </li>
+                    <li className="flex gap-2">
+                      <span className="font-bold text-[#dc2743] flex-shrink-0">2.</span>
+                      Pilih <strong>Instagram</strong> dari daftar app di share sheet.
+                    </li>
+                    <li className="flex gap-2">
+                      <span className="font-bold text-[#dc2743] flex-shrink-0">3.</span>
+                      Instagram terbuka — pilih <strong>Post</strong> <span className="text-gray-400">(bukan Stories)</span>.
+                    </li>
+                    <li className="flex gap-2">
+                      <span className="font-bold text-[#dc2743] flex-shrink-0">4.</span>
+                      Paste caption yang sudah tersalin, lalu bagikan.
+                    </li>
+                  </ol>
+                  <div className="bg-amber-50 border border-amber-100 rounded-lg px-3 py-2 text-[11px] text-amber-700 flex gap-1.5">
+                    <span className="flex-shrink-0">⚠️</span>
+                    <span>Kalau share sheet tidak muncul, foto otomatis diunduh — buka Instagram, ketuk <strong>+</strong> → <strong>Post</strong> → pilih foto dari galeri.</span>
+                  </div>
+                  <div className="border-t border-gray-100 pt-2">
+                    <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5">💻 Komputer</p>
+                    <p className="text-[11px] text-gray-600">Download foto → kirim ke HP via WhatsApp/kabel → upload dari HP ke Instagram.</p>
+                  </div>
+                </div>
               </div>
 
               <div className="rounded-xl border border-gray-200 overflow-hidden">
