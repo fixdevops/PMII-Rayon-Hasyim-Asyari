@@ -9,6 +9,7 @@ const navItems = [
   { href: '/48e380785bb0d545d7d4395d', label: 'Dashboard', icon: 'dashboard' },
   { href: '/48e380785bb0d545d7d4395d/anggota', label: 'Anggota', icon: 'diversity_3' },
   { href: '/48e380785bb0d545d7d4395d/kegiatan', label: 'Kegiatan', icon: 'event' },
+  { href: '/48e380785bb0d545d7d4395d/twibbon', label: 'Twibbon', icon: 'photo_frame' },
   { href: '/48e380785bb0d545d7d4395d/galeri', label: 'Galeri', icon: 'photo_library' },
   { href: '/48e380785bb0d545d7d4395d/belajar', label: 'Belajar', icon: 'school' },
   { href: '/48e380785bb0d545d7d4395d/aspirasi', label: 'Aspirasi', icon: 'forum' },

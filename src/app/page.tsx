@@ -125,7 +125,7 @@ export default function BerandaPage() {
 
               {/* Paragraf deskripsi */}
               <p className="text-[13.5px] text-[#0f0f0f]/65 font-normal leading-[1.75] mb-8">
-                PMII Rayon Hasyim Asy'ari FST UNUGIRI adalah organisasi eksekutif mahasiswa Fakultas Sains dan Teknologi yang berlandaskan Aswaja An-Nahdliyah, berfokus mengembangkan kreativitas, potensi keilmuan, serta mewujudkan kegiatan positif bagi mahasiswa FST.
+                PMII Rayon Hasyim Asy&apos;ari FST UNUGIRI adalah organisasi eksekutif mahasiswa Fakultas Sains dan Teknologi yang berlandaskan Aswaja An-Nahdliyah, berfokus mengembangkan kreativitas, potensi keilmuan, serta mewujudkan kegiatan positif bagi mahasiswa FST.
               </p>
             </FadeInUp>
 
@@ -176,6 +176,15 @@ export default function BerandaPage() {
               <p className="text-[14px] text-[#4a5a6e] font-medium mt-3 max-w-sm mx-auto leading-relaxed">
                 Beragam informasi dan layanan kemahasiswaan yang dapat membantu kader dalam berorganisasi dan beraktivitas.
               </p>
+              {/* Tombol Info Pendaftaran */}
+              <div className="mt-6">
+                <Link
+                  href="/twibbon"
+                  className="inline-block bg-[#6b46c1] hover:bg-[#553c9a] text-white font-bold text-sm px-8 py-3 rounded-lg transition shadow-md hover:shadow-lg"
+                >
+                  Info Pendaftaran
+                </Link>
+              </div>
             </FadeInUp>
 
             {/* Items — formasi zigzag: item 1&4 atas, item 2&3 turun */}

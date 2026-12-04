@@ -20,9 +20,9 @@
     "@tiptap/react": "3.30.3",
     "@tiptap/starter-kit": "3.30.3",
     "framer-motion": "^13.1.0",
-    "next": "16.3.1",
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
+    "next": "^15.5.29",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
     "react-easy-crop": "6.2.4"
   },
   "devDependencies": {
@@ -31,7 +31,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.3.1",
+    "eslint-config-next": "^15.5.29",
     "pg": "^8.23.1",
     "sharp": "^0.35.5",
     "tailwindcss": "^4",
