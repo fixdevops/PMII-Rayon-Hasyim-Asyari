@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
+import { getAdminProfile, signOut } from '@/lib/auth'
 
 const navItems = [
   { href: '/48e380785bb0d545d7d4395d', label: 'Dashboard', icon: 'dashboard' },
@@ -22,21 +23,47 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const pathname = usePathname()
   const [username, setUsername] = useState('')
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
-    const loggedIn = localStorage.getItem('admin_logged_in')
-    if (!loggedIn) {
-      router.replace('/604b372a5fea5412409e90b8')
-      return
+    let active = true
+
+    async function check() {
+      const profile = await getAdminProfile()
+
+      if (!active) return
+
+      if (!profile) {
+        await signOut()
+        router.replace('/604b372a5fea5412409e90b8?error=unauthorized')
+        return
+      }
+
+      setUsername(profile.username)
+      setReady(true)
     }
-    setUsername(localStorage.getItem('admin_username') || 'Admin')
+
+    check()
+
+    return () => {
+      active = false
+    }
   }, [router])
 
-  function handleLogout() {
-    localStorage.removeItem('admin_logged_in')
-    localStorage.removeItem('admin_username')
-    localStorage.removeItem('admin_session_token')
+  async function handleLogout() {
+    await signOut()
     router.push('/604b372a5fea5412409e90b8')
+  }
+
+  if (!ready) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#f5f5f5]">
+        <div className="flex items-center gap-2 text-[#6b6b6b] text-sm">
+          <span className="material-symbols-outlined text-[20px] animate-spin">progress_activity</span>
+          Memeriksa sesi admin...
+        </div>
+      </div>
+    )
   }
 
   return (

@@ -1,9 +1,10 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import { supabase } from '@/lib/supabase'
+import { getPenulisProfile, type PenulisProfile } from '@/lib/auth'
 
 const RichTextEditor = dynamic(() => import('@/components/RichTextEditor'), { ssr: false })
 
@@ -24,6 +25,7 @@ const emptyForm = { judul: '', deskripsi: '', konten: '', tanggal: '', lokasi: '
 export default function PenulisTulisPage() {
   const router = useRouter()
   const [form, setForm] = useState(emptyForm)
+  const [penulis, setPenulis] = useState<PenulisProfile | null>(null)
 
   // Upload state
   const [fotoFile, setFotoFile] = useState<File | null>(null)
@@ -32,6 +34,10 @@ export default function PenulisTulisPage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const fileInputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    getPenulisProfile().then(setPenulis)
+  }, [])
 
   function handleFotoChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -52,25 +58,15 @@ export default function PenulisTulisPage() {
     if (!form.judul || !form.tanggal) return
     setSaving(true)
 
-    const penulisId = localStorage.getItem('penulis_id')
-    const penulisNama = localStorage.getItem('penulis_nama') || ''
-    if (!penulisId) {
+    const profile = penulis ?? await getPenulisProfile()
+    if (!profile || profile.status !== 'aktif') {
       setError('Sesi penulis tidak ditemukan. Silakan login ulang.')
       setSaving(false)
       return
     }
 
-    // Verifikasi identitas ke server sebelum insert
-    const penulisUsername = localStorage.getItem('penulis_username') || ''
-    const verifyRes = await fetch(
-      `/api/penulis/verify?penulis_id=${encodeURIComponent(penulisId)}&username=${encodeURIComponent(penulisUsername)}`
-    )
-    const verifyJson = await verifyRes.json()
-    if (!verifyJson.valid) {
-      setError('Sesi tidak valid. Silakan login ulang.')
-      setSaving(false)
-      return
-    }
+    const penulisId = profile.id
+    const penulisNama = profile.nama
 
     // Step 1: insert kegiatan dengan foto_url null
     const { data: inserted, error: insertError } = await supabase.from('kegiatan').insert({
@@ -97,7 +93,7 @@ export default function PenulisTulisPage() {
     if (fotoFile) {
       setUploading(true)
       const ext = fotoFile.name.split('.').pop()
-      const path = `${id}.${ext}`
+      const path = `penulis/${penulisId}/${id}.${ext}`
       const { error: upErr } = await supabase.storage.from('kegiatan').upload(path, fotoFile, { upsert: true })
       setUploading(false)
       if (!upErr) {

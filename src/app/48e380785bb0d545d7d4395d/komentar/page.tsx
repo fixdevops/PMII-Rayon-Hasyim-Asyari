@@ -36,17 +36,13 @@ export default function AdminKomentarPage() {
   async function handleDelete(id: string) {
     if (!confirm('Hapus komentar ini? Balasan di dalamnya juga akan ikut terhapus.')) return
     setDeleting(id)
-    try {
-      await fetch(`/api/komentar/${id}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${localStorage.getItem('admin_session_token') ?? ''}` },
-      })
+    const { error } = await supabase.from('komentar').delete().eq('id', id)
+    if (error) {
+      alert('Gagal menghapus komentar: ' + error.message)
+    } else {
       setList((prev) => prev.filter((k) => k.id !== id))
-    } catch {
-      alert('Gagal menghapus komentar.')
-    } finally {
-      setDeleting(null)
     }
+    setDeleting(null)
   }
 
   function timeAgo(dateStr: string): string {

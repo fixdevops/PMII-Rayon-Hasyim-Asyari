@@ -1,52 +1,69 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { supabase } from '@/lib/supabase'
+import { getAdminProfile, loginErrorMessage } from '@/lib/auth'
 
 export default function AdminLoginPage() {
   const router = useRouter()
-  const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [showPass, setShowPass] = useState(false)
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('error') === 'unauthorized') {
+      setError('Akun ini belum terdaftar sebagai admin.')
+    }
+
+    // Kalau sesi admin masih aktif, langsung masuk dashboard.
+    getAdminProfile().then(profile => {
+      if (profile) router.replace('/48e380785bb0d545d7d4395d')
+    })
+  }, [router])
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault()
     setError('')
     setLoading(true)
 
-    const { data, error: dbError } = await supabase
-      .from('admin_users')
-      .select('id, username')
-      .eq('username', username)
-      .eq('password_hash', password)
-      .single()
+    const { error: authError } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    })
 
-    setLoading(false)
-
-    if (dbError || !data) {
-      setError('Username atau password salah.')
+    if (authError) {
+      setLoading(false)
+      setError(loginErrorMessage(authError.message))
       return
     }
 
-    // Generate session token acak 32-karakter hex
-    const sessionToken = Array.from(crypto.getRandomValues(new Uint8Array(16)))
-      .map(b => b.toString(16).padStart(2, '0'))
-      .join('')
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
 
-    // Simpan session ke localStorage
-    localStorage.setItem('admin_logged_in', 'true')
-    localStorage.setItem('admin_username', data.username)
-    localStorage.setItem('admin_session_token', sessionToken)
+    if (!user) {
+      setLoading(false)
+      setError('Sesi login gagal dibuat. Coba lagi.')
+      return
+    }
 
-    // Update session token ke database
-    await supabase
+    const { data: adminRow } = await supabase
       .from('admin_users')
-      .update({ session_token: sessionToken })
-      .eq('id', data.id)
+      .select('id')
+      .eq('auth_id', user.id)
+      .maybeSingle()
+
+    setLoading(false)
+
+    if (!adminRow) {
+      await supabase.auth.signOut()
+      setError('Akun ini belum terdaftar sebagai admin.')
+      return
+    }
 
     router.push('/48e380785bb0d545d7d4395d')
   }
@@ -75,21 +92,22 @@ export default function AdminLoginPage() {
           <h2 className="text-[#0a1628] font-bold text-xl mb-6 text-center">Masuk ke Dashboard</h2>
 
           <form onSubmit={handleLogin} className="space-y-5">
-            {/* Username */}
+            {/* Email */}
             <div>
               <label className="block text-sm font-semibold text-[#0a1628] mb-1.5">
-                Username
+                Email Admin
               </label>
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#0059bb] text-[20px]">
-                  person
+                  mail
                 </span>
                 <input
-                  type="text"
-                  value={username}
-                  onChange={e => setUsername(e.target.value)}
-                  placeholder="Masukkan username"
+                  type="email"
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                  placeholder="email@contoh.com"
                   required
+                  autoComplete="email"
                   className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#0059bb] focus:ring-2 focus:ring-[#0059bb]/20 transition"
                 />
               </div>
@@ -110,6 +128,7 @@ export default function AdminLoginPage() {
                   onChange={e => setPassword(e.target.value)}
                   placeholder="Masukkan password"
                   required
+                  autoComplete="current-password"
                   className="w-full pl-10 pr-10 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#0059bb] focus:ring-2 focus:ring-[#0059bb]/20 transition"
                 />
                 <button
@@ -151,6 +170,10 @@ export default function AdminLoginPage() {
               )}
             </button>
           </form>
+
+          <p className="text-center text-xs text-[#6b6b6b] mt-5">
+            Login memakai email admin yang terdaftar di Supabase Auth.
+          </p>
         </div>
 
         <p className="text-center text-white/40 text-xs mt-6">

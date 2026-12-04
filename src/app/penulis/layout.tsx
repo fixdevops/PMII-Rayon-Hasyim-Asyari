@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
+import { getPenulisProfile, signOut } from '@/lib/auth'
 
 const navItems = [
   { href: '/penulis', label: 'Dashboard', icon: 'dashboard' },
@@ -16,22 +17,53 @@ export default function PenulisLayout({ children }: { children: React.ReactNode 
   const pathname = usePathname()
   const [nama, setNama] = useState('')
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
-    const loggedIn = localStorage.getItem('penulis_logged_in')
-    if (!loggedIn) {
-      router.replace('/login-penulis')
-      return
+    let active = true
+
+    async function check() {
+      const profile = await getPenulisProfile()
+
+      if (!active) return
+
+      if (!profile) {
+        await signOut()
+        router.replace('/login-penulis?error=not_penulis')
+        return
+      }
+
+      if (profile.status !== 'aktif') {
+        await signOut()
+        router.replace(`/login-penulis?error=${profile.status}`)
+        return
+      }
+
+      setNama(profile.nama)
+      setReady(true)
     }
-    setNama(localStorage.getItem('penulis_nama') || 'Penulis')
+
+    check()
+
+    return () => {
+      active = false
+    }
   }, [router])
 
-  function handleLogout() {
-    localStorage.removeItem('penulis_logged_in')
-    localStorage.removeItem('penulis_id')
-    localStorage.removeItem('penulis_nama')
-    localStorage.removeItem('penulis_username')
+  async function handleLogout() {
+    await signOut()
     router.push('/login-penulis')
+  }
+
+  if (!ready) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#f5f5f5]">
+        <div className="flex items-center gap-2 text-[#6b6b6b] text-sm">
+          <span className="material-symbols-outlined text-[20px] animate-spin">progress_activity</span>
+          Memeriksa sesi penulis...
+        </div>
+      </div>
+    )
   }
 
   return (

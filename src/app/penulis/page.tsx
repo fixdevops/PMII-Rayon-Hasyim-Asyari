@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
+import { getPenulisProfile } from '@/lib/auth'
 
 interface BeritaTerbaru {
   id: string
@@ -13,24 +14,23 @@ interface BeritaTerbaru {
 }
 
 export default function PenulisDashboard() {
-  const [penulisId, setPenulisId] = useState<string | null>(null)
   const [penulisNama, setPenulisNama] = useState('')
   const [total, setTotal] = useState(0)
   const [terbaru, setTerbaru] = useState<BeritaTerbaru[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    const id = localStorage.getItem('penulis_id')
-    const nama = localStorage.getItem('penulis_nama') || ''
-    setPenulisId(id)
-    setPenulisNama(nama)
-    if (!id) { setLoading(false); return }
-    async function load(id: string) {
+    async function init() {
+      const profile = await getPenulisProfile()
+      if (!profile) { setLoading(false); return }
+
+      setPenulisNama(profile.nama)
+
       const [countRes, listRes] = await Promise.all([
-        supabase.from('kegiatan').select('id', { count: 'exact', head: true }).eq('penulis_id', id),
+        supabase.from('kegiatan').select('id', { count: 'exact', head: true }).eq('penulis_id', profile.id),
         supabase.from('kegiatan')
           .select('id, judul, slug, tanggal, foto_url')
-          .eq('penulis_id', id)
+          .eq('penulis_id', profile.id)
           .order('tanggal', { ascending: false })
           .limit(5),
       ])
@@ -38,7 +38,7 @@ export default function PenulisDashboard() {
       setTerbaru(listRes.data ?? [])
       setLoading(false)
     }
-    load(id)
+    init()
   }, [])
 
   return (

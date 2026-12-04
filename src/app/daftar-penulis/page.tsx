@@ -4,7 +4,6 @@ import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { supabase } from '@/lib/supabase'
-import { hashPassword } from '@/lib/penulis-auth'
 
 const emptyForm = { nama: '', username: '', email: '', password: '', bio: '' }
 
@@ -19,38 +18,72 @@ export default function DaftarPenulisPage() {
     e.preventDefault()
     setError('')
     setSuccess('')
-    if (!form.nama || !form.username || !form.password) {
-      setError('Nama, username, dan password wajib diisi.')
+    if (!form.nama || !form.username || !form.email || !form.password) {
+      setError('Nama, username, email, dan password wajib diisi.')
+      return
+    }
+    if (form.password.length < 8) {
+      setError('Password minimal 8 karakter.')
+      return
+    }
+    if (!/^[a-zA-Z0-9_.]{3,30}$/.test(form.username.trim())) {
+      setError('Username 3–30 karakter, hanya huruf, angka, titik, dan garis bawah.')
       return
     }
     setLoading(true)
 
-    const hash = await hashPassword(form.password)
-    const { error: insertError } = await supabase.from('penulis').insert({
-      nama: form.nama,
-      username: form.username,
-      email: form.email || null,
-      password_hash: hash,
-      bio: form.bio || null,
-      status: 'pending',
+    const { data: available, error: cekError } = await supabase.rpc('username_available', {
+      p_username: form.username.trim(),
+    })
+
+    if (cekError) {
+      setLoading(false)
+      setError('Gagal memeriksa username. Coba lagi.')
+      return
+    }
+
+    if (!available) {
+      setLoading(false)
+      setError('Username sudah digunakan.')
+      return
+    }
+
+    const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+      email: form.email.trim(),
+      password: form.password,
+      options: {
+        data: {
+          nama: form.nama.trim(),
+          username: form.username.trim(),
+          bio: form.bio.trim(),
+        },
+        emailRedirectTo: `${window.location.origin}/login-penulis?confirmed=1`,
+      },
     })
 
     setLoading(false)
 
-    if (insertError) {
-      // Konflik username unik (Postgres unique violation code 23505 / PostgREST 409)
-      const isConflict = insertError.code === '23505' ||
-        (insertError as unknown as { status?: number }).status === 409
-      if (isConflict) {
-        setError('Username sudah digunakan.')
+    if (signUpError) {
+      const pesan = signUpError.message.toLowerCase()
+      if (pesan.includes('already registered') || pesan.includes('already been registered')) {
+        setError('Email sudah terdaftar.')
+      } else if (pesan.includes('database error')) {
+        setError('Username mungkin sudah digunakan. Coba username lain.')
       } else {
-        setError(insertError.message)
+        setError(signUpError.message)
       }
       return
     }
 
+    // Jangan biarkan sesi pending tetap login.
+    if (signUpData.session) await supabase.auth.signOut()
+
     setForm(emptyForm)
-    setSuccess('Pendaftaran berhasil! Menunggu persetujuan admin.')
+    setSuccess(
+      signUpData.session
+        ? 'Pendaftaran berhasil! Akun menunggu persetujuan admin.'
+        : 'Pendaftaran berhasil! Cek email untuk konfirmasi, lalu tunggu persetujuan admin.'
+    )
   }
 
   return (
@@ -119,10 +152,10 @@ export default function DaftarPenulisPage() {
               </div>
             </div>
 
-            {/* Email (opsional) */}
+            {/* Email */}
             <div>
               <label className="block text-sm font-semibold text-[#1a1a1a] mb-1.5">
-                Email <span className="ml-1 font-normal text-[#6b6b6b] text-xs">(opsional)</span>
+                Email <span className="text-red-500">*</span>
               </label>
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#6b6b6b] text-[20px]">
@@ -133,10 +166,12 @@ export default function DaftarPenulisPage() {
                   value={form.email}
                   onChange={e => setForm({ ...form, email: e.target.value })}
                   placeholder="email@contoh.com"
+                  required
                   autoComplete="email"
                   className="w-full pl-10 pr-4 py-3 border border-[#e5e5e5] rounded-xl text-sm focus:outline-none focus:border-[#1a1a1a] focus:ring-2 focus:ring-[#1a1a1a]/10 transition"
                 />
               </div>
+              <p className="text-[11px] text-[#6b6b6b] mt-1">Dipakai untuk login dan konfirmasi akun.</p>
             </div>
 
             {/* Password */}

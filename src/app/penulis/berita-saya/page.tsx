@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
+import { getPenulisProfile } from '@/lib/auth'
 
 const RichTextEditor = dynamic(() => import('@/components/RichTextEditor'), { ssr: false })
 
@@ -34,7 +34,6 @@ interface BeritaSaya {
 const emptyForm = { judul: '', deskripsi: '', konten: '', tanggal: '', lokasi: '' }
 
 export default function PenulisBeritaSayaPage() {
-  const router = useRouter()
   const [penulisId, setPenulisId] = useState<string | null>(null)
   const [list, setList] = useState<BeritaSaya[]>([])
   const [loading, setLoading] = useState(true)
@@ -63,30 +62,14 @@ export default function PenulisBeritaSayaPage() {
 
   useEffect(() => {
     async function init() {
-      const id = localStorage.getItem('penulis_id')
-      setPenulisId(id)
-      if (!id) { setLoading(false); return }
+      const profile = await getPenulisProfile()
+      if (!profile) { setLoading(false); return }
 
-      // Verifikasi identitas sebelum load data
-      const username = localStorage.getItem('penulis_username') || ''
-      const res = await fetch(
-        `/api/penulis/verify?penulis_id=${encodeURIComponent(id)}&username=${encodeURIComponent(username)}`
-      )
-      const json = await res.json()
-      if (!json.valid) {
-        // Hapus semua data sesi dan redirect ke login
-        localStorage.removeItem('penulis_logged_in')
-        localStorage.removeItem('penulis_id')
-        localStorage.removeItem('penulis_nama')
-        localStorage.removeItem('penulis_username')
-        router.replace('/login-penulis')
-        return
-      }
-
-      load(id)
+      setPenulisId(profile.id)
+      load(profile.id)
     }
     init()
-  }, [load, router])
+  }, [load])
 
   function openEdit(k: BeritaSaya) {
     setEditId(k.id)
@@ -128,7 +111,7 @@ export default function PenulisBeritaSayaPage() {
     if (!fotoFile) return currentFotoUrl
     setUploading(true)
     const ext = fotoFile.name.split('.').pop()
-    const path = `${id}.${ext}`
+    const path = `penulis/${penulisId}/${id}.${ext}`
     const { error } = await supabase.storage.from('kegiatan').upload(path, fotoFile, { upsert: true })
     setUploading(false)
     if (error) return currentFotoUrl

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
+import { getAdminProfile } from '@/lib/auth'
 
 type Penulis = {
   id: string
@@ -177,13 +178,22 @@ export default function AdminPengaturanPage() {
   const [saving, setSaving] = useState(false)
   const [msg, setMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const [username, setUsername] = useState('')
+  const [adminEmail, setAdminEmail] = useState('')
 
   const [listPenulis, setListPenulis] = useState<Penulis[]>([])
   const [tabAktif, setTabAktif] = useState<'pending' | 'aktif' | 'nonaktif'>('pending')
   const [loadingPenulis, setLoadingPenulis] = useState(true)
 
   useEffect(() => {
-    setUsername(localStorage.getItem('admin_username') ?? 'admin')
+    async function loadAdmin() {
+      const profile = await getAdminProfile()
+      if (profile) setUsername(profile.username)
+
+      // Email dari sesi Auth selalu paling akurat.
+      const { data: { user } } = await supabase.auth.getUser()
+      setAdminEmail(user?.email ?? profile?.email ?? '')
+    }
+    loadAdmin()
   }, [])
 
   useEffect(() => {
@@ -205,8 +215,7 @@ export default function AdminPengaturanPage() {
     loadPenulis()
   }
   async function tolakPenulis(id: string) {
-    await supabase.from('penulis').delete().eq('id', id)
-    loadPenulis()
+    await hapusPenulis(id)
   }
   async function nonaktifkanPenulis(id: string) {
     await supabase.from('penulis').update({ status: 'nonaktif' }).eq('id', id)
@@ -217,7 +226,25 @@ export default function AdminPengaturanPage() {
     loadPenulis()
   }
   async function hapusPenulis(id: string) {
-    await supabase.from('penulis').delete().eq('id', id)
+    const { error } = await supabase.rpc('admin_hapus_penulis', { p_id: id })
+
+    if (error) {
+      // Fallback hanya kalau function belum ada (migration belum dijalankan).
+      const belumMigrasi =
+        error.code === 'PGRST202' || error.message.toLowerCase().includes('could not find the function')
+
+      if (!belumMigrasi) {
+        alert('Gagal menghapus penulis: ' + error.message)
+        return
+      }
+
+      const { error: fallbackError } = await supabase.from('penulis').delete().eq('id', id)
+      if (fallbackError) {
+        alert('Gagal menghapus penulis: ' + fallbackError.message)
+        return
+      }
+    }
+
     loadPenulis()
   }
 
@@ -232,35 +259,37 @@ export default function AdminPengaturanPage() {
       setMsg({ type: 'error', text: 'Password baru tidak cocok.' })
       return
     }
-    if (newPass.length < 6) {
-      setMsg({ type: 'error', text: 'Password minimal 6 karakter.' })
+    if (newPass.length < 8) {
+      setMsg({ type: 'error', text: 'Password minimal 8 karakter.' })
+      return
+    }
+    if (!adminEmail) {
+      setMsg({ type: 'error', text: 'Email admin tidak ditemukan. Login ulang lalu coba lagi.' })
       return
     }
 
     setSaving(true)
-    const username = localStorage.getItem('admin_username') ?? 'admin'
 
-    // Verifikasi password lama
-    const { data, error } = await supabase
-      .from('admin_users')
-      .select('id')
-      .eq('username', username)
-      .eq('password_hash', oldPass)
-      .single()
+    // Verifikasi password lama lewat Supabase Auth.
+    const { error: verifyError } = await supabase.auth.signInWithPassword({
+      email: adminEmail,
+      password: oldPass,
+    })
 
-    if (error || !data) {
+    if (verifyError) {
       setSaving(false)
       setMsg({ type: 'error', text: 'Password lama salah.' })
       return
     }
 
-    // Update password
-    await supabase
-      .from('admin_users')
-      .update({ password_hash: newPass })
-      .eq('id', data.id)
-
+    const { error: updateError } = await supabase.auth.updateUser({ password: newPass })
     setSaving(false)
+
+    if (updateError) {
+      setMsg({ type: 'error', text: updateError.message })
+      return
+    }
+
     setOldPass('')
     setNewPass('')
     setConfirmPass('')
@@ -286,7 +315,8 @@ export default function AdminPengaturanPage() {
           </div>
           <div>
             <p className="font-bold text-[#1a1a1a]">{username || 'admin'}</p>
-            <p className="text-sm text-[#6b6b6b]">Administrator</p>
+            <p className="text-sm text-[#6b6b6b]">{adminEmail || 'Email belum terhubung'}</p>
+            <p className="text-xs text-[#6b6b6b] mt-0.5">Administrator</p>
           </div>
         </div>
       </div>
@@ -308,7 +338,7 @@ export default function AdminPengaturanPage() {
           <div>
             <label className="block text-sm font-semibold text-[#1a1a1a] mb-1.5">Password Baru</label>
             <input type="password" value={newPass} onChange={e => setNewPass(e.target.value)}
-              required placeholder="Minimal 6 karakter"
+              required placeholder="Minimal 8 karakter"
               className="w-full px-4 py-2.5 border border-[#e5e5e5] rounded-xl text-sm focus:outline-none focus:border-[#1a1a1a]" />
           </div>
           <div>
