@@ -226,7 +226,7 @@ export default function PenulisBeritaSayaPage() {
                   {/* Actions */}
                   <div className="flex items-center gap-2 flex-shrink-0">
                     {k.slug && (
-                      <a href={`/news/${k.slug}`} target="_blank" rel="noopener noreferrer"
+                      <a href={`/hasyara/${k.slug}`} target="_blank" rel="noopener noreferrer"
                         className="flex items-center justify-center gap-1 py-2 px-3 border border-[#e5e5e5] text-[#6b6b6b] rounded-xl text-xs font-semibold hover:bg-[#f9f9f9] transition"
                         title="Lihat berita">
                         <span className="material-symbols-outlined text-[15px]">open_in_new</span>

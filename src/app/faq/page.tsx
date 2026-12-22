@@ -66,7 +66,7 @@ export default function FAQPage() {
       <MobileNav />
       <MobileHeader crumbs={[{ label: "Informasi", href: "/faq" }, { label: "FAQ" }]} />
 
-      <main className="flex-grow w-full px-6 pb-16 pt-6 md:pt-24">
+      <main className="flex-grow w-full px-6 pb-16 page-top">
         <div className="max-w-[680px] mx-auto">
 
           <div className="border-b border-[#e5e5e5] pb-8 mb-2">

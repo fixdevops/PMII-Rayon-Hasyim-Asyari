@@ -157,7 +157,7 @@ export default function AdminKomentarPage() {
                     {/* Kegiatan ID */}
                     <td className="px-4 py-3 hidden md:table-cell">
                       <Link
-                        href={`/news/${k.kegiatan?.slug ?? k.kegiatan_id}`}
+                        href={`/hasyara/${k.kegiatan?.slug ?? k.kegiatan_id}`}
                         target="_blank"
                         className="text-[#1a1a1a] underline underline-offset-2 hover:text-[#333] text-xs truncate block max-w-[140px]"
                         title={k.kegiatan?.judul ?? k.kegiatan_id}

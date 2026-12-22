@@ -8,7 +8,7 @@ import { motion, AnimatePresence } from "framer-motion";
 
 const navItems = [
   { href: "/", label: "Home" },
-  { href: "/news", label: "News" },
+  { href: "/hasyara", label: "News" },
   { href: "/galeri", label: "Galeri" },
   { href: "/kaderisasi", label: "Belajar" },
   { href: "/#tentang", label: "Tentang" },
@@ -61,11 +61,8 @@ export default function MobileNav() {
             {/* Sidebar */}
             <motion.aside
               key="sidebar"
-              className="fixed top-0 right-0 bottom-0 z-[60] md:hidden flex flex-col bg-white"
-              style={{
-                width: "min(280px, 80vw)",
-                boxShadow: "-4px 0 40px rgba(0,0,0,0.15)",
-              }}
+              className="fixed top-0 right-0 bottom-0 z-[60] md:hidden flex flex-col bg-white w-[min(280px,80vw)]"
+              style={{ boxShadow: "-4px 0 40px rgba(0,0,0,0.15)" }}
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}

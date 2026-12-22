@@ -51,7 +51,7 @@ export default async function GaleriPage() {
       <MobileNav />
       <MobileHeader crumbs={[{ label: "Galeri" }]} />
 
-      <main className="flex-grow w-full px-6 pb-16 pt-6 md:pt-24">
+      <main className="flex-grow w-full px-6 pb-16 page-top">
         <div className="max-w-[900px] mx-auto">
 
           <div className="border-b border-[#e5e5e5] pb-8 mb-10">
@@ -65,9 +65,9 @@ export default async function GaleriPage() {
               <p className="text-sm">Belum ada foto di galeri.</p>
             </div>
           ) : (
-            <div className="columns-1 sm:columns-2 lg:columns-3 gap-4 space-y-4">
+            <div className="columns-1 sm:columns-2 lg:columns-3 [column-gap:1rem]">
               {items.map((item, i) => (
-                <FadeInUp key={item.id} delay={i * 60}>
+                <FadeInUp key={item.id} delay={i * 60} className="mb-4 break-inside-avoid">
                   <GaleriAlbumClient item={item} />
                 </FadeInUp>
               ))}

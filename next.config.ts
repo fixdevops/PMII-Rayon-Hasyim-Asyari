@@ -3,14 +3,26 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   async redirects() {
     return [
+      // Redirect URL lama /kegiatan → /hasyara
       {
         source: '/kegiatan',
-        destination: '/news',
+        destination: '/hasyara',
         permanent: true,
       },
       {
         source: '/kegiatan/:slug*',
-        destination: '/news/:slug*',
+        destination: '/hasyara/:slug*',
+        permanent: true,
+      },
+      // Redirect URL lama /news → /hasyara
+      {
+        source: '/news',
+        destination: '/hasyara',
+        permanent: true,
+      },
+      {
+        source: '/news/:slug*',
+        destination: '/hasyara/:slug*',
         permanent: true,
       },
     ]

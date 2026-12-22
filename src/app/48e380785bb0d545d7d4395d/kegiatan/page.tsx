@@ -227,7 +227,7 @@ export default function AdminKegiatanPage() {
                     className="flex-1 flex items-center justify-center gap-1.5 py-2 border border-blue-200 text-blue-600 rounded-xl text-xs font-semibold hover:bg-blue-50 transition">
                     <span className="material-symbols-outlined text-[15px]">edit</span>Edit
                   </button>
-                  <a href={`/news/${k.slug ?? k.id}`} target="_blank" rel="noopener noreferrer"
+                  <a href={`/hasyara/${k.slug ?? k.id}`} target="_blank" rel="noopener noreferrer"
                     className="flex items-center justify-center gap-1 py-2 px-3 border border-gray-200 text-gray-500 rounded-xl text-xs font-semibold hover:bg-gray-50 transition">
                     <span className="material-symbols-outlined text-[15px]">open_in_new</span>
                   </a>

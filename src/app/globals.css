@@ -5,10 +5,21 @@
   :root {
     --page-padding: clamp(1.5rem, 5vw, 5rem);
     --container-width: 72rem;
+    --navbar-h: 60px;
   }
 }
 
 @layer utilities {
+  /* Halaman content — selalu di bawah navbar */
+  .page-top {
+    padding-top: calc(var(--navbar-h) + 1.5rem);
+  }
+  @media (max-width: 767px) {
+    .page-top {
+      padding-top: 1.5rem;
+    }
+  }
+
   /* Fade in up animation */
   .fade-up {
     opacity: 0;
@@ -91,7 +102,7 @@ body {
   white-space: nowrap;
   direction: ltr;
   -webkit-font-smoothing: antialiased;
-  font-feature-settings: 'liga';
+  font-feature-settings: 'liga' 1;
 }
 
 /* Focus ring */
@@ -114,6 +125,6 @@ body {
   height: 0;
   pointer-events: none;
 }
-.tiptap:focus {
+.tiptap:focus-visible {
   outline: none;
 }

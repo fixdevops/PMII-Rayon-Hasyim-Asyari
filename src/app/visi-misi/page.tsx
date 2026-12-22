@@ -26,7 +26,7 @@ export default function VisiMisiPage() {
       <MobileNav />
       <MobileHeader crumbs={[{ label: "Informasi", href: "/visi-misi" }, { label: "Visi & Misi" }]} />
 
-      <main className="flex-grow w-full px-6 pb-16 pt-6 md:pt-24">
+      <main className="flex-grow w-full px-6 pb-16 page-top">
         <article className="max-w-[680px] mx-auto">
 
           <div className="border-b border-[#e5e5e5] pb-8 mb-10">
@@ -48,7 +48,7 @@ export default function VisiMisiPage() {
           </div>
 
           <h2 className="text-xl font-bold text-[#1a1a1a] mb-5">Misi</h2>
-          <ol className="list-decimal list-outside ml-6 space-y-4 text-[#292929] text-[17px] leading-[1.8]">
+          <ol className="list-decimal list-outside pl-5 sm:pl-6 space-y-4 text-[#292929] text-[17px] leading-[1.8]">
             {misi.map((m, i) => (
               <li key={i}>{m}</li>
             ))}

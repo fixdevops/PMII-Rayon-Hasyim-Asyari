@@ -4,7 +4,7 @@ import Image from "next/image";
 export default function Footer() {
   return (
     <footer className="bg-white border-t border-black/[0.08]">
-      <div className="max-w-5xl mx-auto px-6">
+      <div className="max-w-[var(--container-width)] mx-auto px-6">
 
         {/* Main row */}
         <div className="py-12 flex flex-col md:flex-row items-start justify-between gap-10">
@@ -42,7 +42,7 @@ export default function Footer() {
                   { href: "/", label: "Beranda" },
                   { href: "/#tentang", label: "Tentang" },
                   { href: "/kaderisasi", label: "Belajar" },
-                  { href: "/news", label: "News" },
+                  { href: "/hasyara", label: "News" },
                   { href: "/galeri", label: "Galeri" },
                   { href: "/anggota", label: "Anggota" },
                   { href: "/daftar-penulis", label: "Daftar Penulis" },

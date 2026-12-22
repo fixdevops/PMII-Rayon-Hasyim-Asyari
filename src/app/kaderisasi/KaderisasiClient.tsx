@@ -42,7 +42,7 @@ const levelBadge: Record<string, string> = {
 
 const quickLinks = [
   { icon: 'auto_stories', label: 'Materi Belajar', href: '/kaderisasi' },
-  { icon: 'event', label: 'Kegiatan', href: '/news' },
+  { icon: 'event', label: 'Kegiatan', href: '/hasyara' },
   { icon: 'photo_library', label: 'Galeri Foto', href: '/galeri' },
   { icon: 'groups', label: 'Anggota', href: '/anggota' },
   { icon: 'route', label: 'Visi & Misi', href: '/visi-misi' },
@@ -248,7 +248,7 @@ export default function KaderisasiClient({ kursus, kegiatan }: Props) {
                       <p className="text-xs text-[#6b6b6b]">Update terbaru dari rayon</p>
                     </div>
                   </div>
-                  <Link href="/news" className="text-xs text-[#6b6b6b] hover:text-[#1a1a1a] font-semibold flex items-center gap-1 transition">
+                  <Link href="/hasyara" className="text-xs text-[#6b6b6b] hover:text-[#1a1a1a] font-semibold flex items-center gap-1 transition">
                     Lihat Semua
                     <span className="material-symbols-outlined text-[12px]">arrow_forward</span>
                   </Link>
@@ -261,7 +261,7 @@ export default function KaderisasiClient({ kursus, kegiatan }: Props) {
                 ) : (
                   kegiatan.map((k, i) => (
                     <FadeInUp key={k.id} delay={i * 60}>
-                      <Link href={`/news/${k.slug ?? k.id}`}
+                      <Link href={`/hasyara/${k.slug ?? k.id}`}
                         className="flex gap-4 py-4 hover:bg-[#f9f9f9] -mx-3 px-3 rounded-xl transition group">
                         <div className="flex-shrink-0 w-16 h-16 rounded-xl overflow-hidden bg-[#f2f2f2]">
                           {k.foto_url ? (

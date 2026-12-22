@@ -13,7 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 1.0,
     },
     {
-      url: `${BASE_URL}/news`,
+      url: `${BASE_URL}/hasyara`,
       lastModified: new Date(),
       changeFrequency: 'daily',
       priority: 0.9,
@@ -78,7 +78,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     if (articles) {
       newsPages = articles.map((article) => ({
-        url: `${BASE_URL}/news/${article.slug}`,
+        url: `${BASE_URL}/hasyara/${article.slug}`,
         lastModified: article.tanggal ? new Date(article.tanggal) : new Date(),
         changeFrequency: 'monthly' as const,
         priority: 0.8,

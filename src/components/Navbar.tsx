@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 
 const navLinks = [
   { href: "/", label: "Home" },
-  { href: "/news", label: "News" },
+  { href: "/hasyara", label: "News" },
   { href: "/galeri", label: "Galeri" },
   { href: "/kaderisasi", label: "Belajar" },
   { href: "/#tentang", label: "Tentang" },
@@ -33,7 +33,7 @@ export default function Navbar() {
       suppressHydrationWarning
     >
       <div className="w-full px-6">
-        <div className="mx-auto max-w-6xl flex items-center justify-between h-[60px]">
+        <div className="mx-auto max-w-[var(--container-width)] grid grid-cols-3 items-center h-[var(--navbar-h)]">
 
           {/* Logo */}
           <Link href="/" className="flex items-center gap-3 flex-shrink-0">
@@ -54,8 +54,8 @@ export default function Navbar() {
             </div>
           </Link>
 
-          {/* Nav links — plain, seperti footer */}
-          <div className="flex items-center gap-6">
+          {/* Nav links — center column */}
+          <div className="flex items-center justify-center gap-6">
             {navLinks.map((link) => {
               const base = link.href.split("#")[0];
               const isActive = pathname === base || (base !== "/" && pathname.startsWith(base));
@@ -75,8 +75,8 @@ export default function Navbar() {
             })}
           </div>
 
-          {/* Spacer kanan agar nav tetap center */}
-          <div className="w-[120px]" />
+          {/* Right — intentionally empty for balance */}
+          <div />
 
         </div>
       </div>
