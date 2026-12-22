@@ -19,6 +19,9 @@ const playfair = Playfair_Display({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.pmiirayonhasyimasyari.my.id"),
+  verification: {
+    google: "VR1Jg0JJMl7tJ6cAXmDoIi5HczKE4ZEVugnBjSz3B_4",
+  },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
