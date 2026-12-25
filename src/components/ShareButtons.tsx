@@ -29,17 +29,19 @@ export default function ShareButtons({ judul, deskripsi, url }: Props) {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [open])
 
-  const text = `${judul}\n${deskripsi ? deskripsi + '\n' : ''}${url}`
+  // Selalu pakai domain tanpa www saat dibagikan / disalin
+  const cleanUrl = url.replace('://www.', '://')
+  const text = `${judul}\n${deskripsi ? deskripsi + '\n' : ''}${cleanUrl}`
   const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`
-  const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`
-  const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(judul)}`
-  const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(judul)}&url=${encodeURIComponent(url)}`
+  const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(cleanUrl)}`
+  const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(cleanUrl)}&text=${encodeURIComponent(judul)}`
+  const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(judul)}&url=${encodeURIComponent(cleanUrl)}`
 
   async function handleShare() {
     // Di mobile (ada native share): langsung buka native share sheet
     if (hasNativeShare) {
       try {
-        await navigator.share({ title: judul, text: deskripsi ?? judul, url })
+        await navigator.share({ title: judul, text: deskripsi ?? judul, url: cleanUrl })
       } catch {
         // user cancel — no-op
       }
@@ -50,7 +52,7 @@ export default function ShareButtons({ judul, deskripsi, url }: Props) {
   }
 
   async function handleCopy() {
-    await navigator.clipboard.writeText(url)
+    await navigator.clipboard.writeText(cleanUrl)
     setCopied(true)
     setTimeout(() => {
       setCopied(false)

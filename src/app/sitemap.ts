@@ -1,7 +1,7 @@
 import { MetadataRoute } from 'next'
 import { supabase } from '@/lib/supabase'
 
-const BASE_URL = 'https://www.pmiirayonhasyimasyari.my.id'
+const BASE_URL = 'https://pmiirayonhasyimasyari.my.id'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Halaman statis

@@ -1,6 +1,6 @@
 import { MetadataRoute } from 'next'
 
-const BASE_URL = 'https://www.pmiirayonhasyimasyari.my.id'
+const BASE_URL = 'https://pmiirayonhasyimasyari.my.id'
 
 export default function robots(): MetadataRoute.Robots {
   return {

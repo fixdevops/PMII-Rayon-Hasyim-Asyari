@@ -23,12 +23,13 @@ interface Activity {
   foto_url?: string | null
   lokasi?: string | null
   konten?: string | null
+  penulis_nama?: string | null
 }
 
 async function getKegiatan(): Promise<Activity[]> {
   const { data } = await supabase
     .from("kegiatan")
-    .select("id, judul, slug, tanggal, deskripsi, foto_url, lokasi, konten")
+    .select("id, judul, slug, tanggal, deskripsi, foto_url, lokasi, konten, penulis_nama")
     .order("tanggal", { ascending: false });
   return data ?? [];
 }
@@ -73,8 +74,8 @@ export default async function NewsPage() {
       <MobileNav />
       <MobileHeader crumbs={[{ label: "News" }]} />
 
-      <main className="flex-grow max-w-[900px] mx-auto w-full px-6 pb-16 page-top">
-        {/* Header section */}
+      <main className="flex-grow max-w-[900px] mx-auto w-full px-6 pb-24 page-top">
+        {/* Header publikasi */}
         <div className="border-b-2 border-[#0059bb] pb-3 mb-6">
           <h1 className="font-[family-name:var(--font-playfair)] italic font-black text-[clamp(1.6rem,4vw,2.2rem)] text-[#1a1a1a] leading-none tracking-tight">
             hasyara<span className="text-[#0059bb]">.</span>

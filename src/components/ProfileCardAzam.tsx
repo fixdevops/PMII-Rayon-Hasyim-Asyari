@@ -5,19 +5,12 @@ import Image from "next/image";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { supabase } from "@/lib/supabase";
 
-// URL foto Firzan selalu di path ini di bucket 'anggota'
-const FIRZAN_STORAGE_PATH = "_firzan_profile"
-
-function getFirzanUrl() {
-  // Coba semua ekstensi umum — kita simpan versi terbaru dengan cache-bust
-  const { data } = supabase.storage.from("anggota").getPublicUrl(FIRZAN_STORAGE_PATH)
-  return data.publicUrl
-}
+const FALLBACK_FOTO = "/logorayon.png";
 
 export default function ProfileCardAzam() {
   const cardRef = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState(false);
-  const [fotoUrl, setFotoUrl] = useState<string>("/yon azam.webp");
+  const [fotoUrl, setFotoUrl] = useState<string>(FALLBACK_FOTO);
   const [imgError, setImgError] = useState(false);
 
   // Fetch foto — ambil dari storage bucket anggota
@@ -39,7 +32,8 @@ export default function ProfileCardAzam() {
           .from("anggota")
           .getPublicUrl(latest.name)
         // Tambah cache-bust agar browser tidak pakai cache lama
-        setFotoUrl(data.publicUrl + "?v=" + new Date(latest.updated_at ?? "").getTime())
+        const ts = latest.updated_at ? new Date(latest.updated_at).getTime() : Date.now()
+        setFotoUrl(data.publicUrl + "?v=" + (Number.isFinite(ts) ? ts : Date.now()))
       }
     }
     loadFoto()
@@ -73,8 +67,8 @@ export default function ProfileCardAzam() {
   function onTouchEnd() { mouseX.set(0); mouseY.set(0); setHovered(false); }
   function onLeave() { mouseX.set(0); mouseY.set(0); setHovered(false); }
 
-  const isExternal = fotoUrl.startsWith("http");
-  const displayUrl = imgError ? "/yon azam.webp" : fotoUrl;
+  const displayUrl = imgError || !fotoUrl ? FALLBACK_FOTO : fotoUrl;
+  const isExternal = displayUrl.startsWith("http");
 
   return (
     <div style={{ perspective: 1000 }} className="select-none">

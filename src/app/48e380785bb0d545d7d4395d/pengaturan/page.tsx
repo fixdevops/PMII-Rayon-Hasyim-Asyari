@@ -29,7 +29,7 @@ function badgeStatus(status: Penulis['status']) {
 // ─── Komponen ganti foto Firzan ──────────────────────────────────────────────
 
 function FirzanFotoSection() {
-  const [currentFoto, setCurrentFoto] = useState<string>('/yon azam.webp')
+  const [currentFoto, setCurrentFoto] = useState<string>('/logorayon.png')
   const [fotoFile, setFotoFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
   const [uploading, setUploading] = useState(false)

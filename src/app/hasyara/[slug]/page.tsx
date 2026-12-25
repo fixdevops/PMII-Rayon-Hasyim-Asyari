@@ -60,7 +60,7 @@ export async function generateMetadata(
   const kegiatan = await getBySlug(slug)
   if (!kegiatan) return { title: "News tidak ditemukan" }
 
-  const BASE = 'https://www.pmiirayonhasyimasyari.my.id'
+  const BASE = 'https://pmiirayonhasyimasyari.my.id'
   const pageUrl = `${BASE}/hasyara/${kegiatan.slug ?? slug}`
 
   // OG image dinamis via /api/og — WA dan platform lain bisa crawl dengan baik
@@ -165,7 +165,7 @@ export default async function NewsDetailPage(
               <ShareButtons
                 judul={kegiatan.judul}
                 deskripsi={kegiatan.deskripsi}
-                url={`https://www.pmiirayonhasyimasyari.my.id/hasyara/${kegiatan.slug}`}
+                url={`https://pmiirayonhasyimasyari.my.id/hasyara/${kegiatan.slug}`}
               />
             </div>
 
@@ -243,7 +243,7 @@ export default async function NewsDetailPage(
             kegiatanId={kegiatan.id}
             judul={kegiatan.judul}
             deskripsi={kegiatan.deskripsi}
-            url={`https://www.pmiirayonhasyimasyari.my.id/hasyara/${kegiatan.slug ?? kegiatan.id}`}
+            url={`https://pmiirayonhasyimasyari.my.id/hasyara/${kegiatan.slug ?? kegiatan.id}`}
           />
 
           {/* Rekomendasi untuk Anda */}

@@ -18,7 +18,7 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.pmiirayonhasyimasyari.my.id"),
+  metadataBase: new URL("https://pmiirayonhasyimasyari.my.id"),
   verification: {
     google: "VR1Jg0JJMl7tJ6cAXmDoIi5HczKE4ZEVugnBjSz3B_4",
   },
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     title: "PMII Rayon Hasyim Asyari - FST",
     description:
       "PMII Rayon Hasyim Asyari Fakultas Sains & Teknologi — Integrasi Spiritualitas & Inovasi. Dzikir, Fikir, Amal Sholeh.",
-    url: "https://www.pmiirayonhasyimasyari.my.id",
+    url: "https://pmiirayonhasyimasyari.my.id",
     siteName: "PMII Rayon Hasyim Asyari",
     images: [
       {

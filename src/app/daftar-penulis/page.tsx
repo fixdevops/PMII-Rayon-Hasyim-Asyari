@@ -57,7 +57,7 @@ export default function DaftarPenulisPage() {
           username: form.username.trim(),
           bio: form.bio.trim(),
         },
-        emailRedirectTo: `${window.location.origin}/login-penulis?confirmed=1`,
+        emailRedirectTo: `${window.location.origin}/login-penulis?confirmed=1`.replace('://www.', '://'),
       },
     })
 
