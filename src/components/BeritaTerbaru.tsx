@@ -21,17 +21,8 @@ async function getBeritaTerbaru(): Promise<Kegiatan[]> {
   return data ?? [];
 }
 
-function formatRelative(t: string) {
-  const diff = Date.now() - new Date(t).getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 60) return `${mins} menit yang lalu`;
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours} jam yang lalu`;
-  const days = Math.floor(hours / 24);
-  if (days < 7) return `${days} hari yang lalu`;
-  return new Date(t).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
-}
-
+// Gunakan format tanggal statis saja — formatRelative memakai Date.now()
+// yang berbeda antara server dan client, menyebabkan hydration mismatch (#418)
 function formatTanggal(t: string) {
   return new Date(t).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
 }
@@ -98,7 +89,7 @@ export default async function BeritaTerbaru() {
                     {item.judul}
                   </p>
                   {i === 0 && (
-                    <p className="text-[11px] text-[#6b6b6b]">{formatRelative(item.tanggal)}</p>
+                    <p className="text-[11px] text-[#6b6b6b]">{formatTanggal(item.tanggal)}</p>
                   )}
                 </Link>
               ))}
@@ -135,7 +126,7 @@ export default async function BeritaTerbaru() {
                   <h3 className="text-white font-bold text-[clamp(1rem,2.5vw,1.3rem)] leading-snug line-clamp-3 mb-2 drop-shadow">
                     {utama.judul}
                   </h3>
-                  <p className="text-white/70 text-[12px]">{formatRelative(utama.tanggal)}</p>
+                  <p className="text-white/70 text-[12px]">{formatTanggal(utama.tanggal)}</p>
                 </div>
               </Link>
 
