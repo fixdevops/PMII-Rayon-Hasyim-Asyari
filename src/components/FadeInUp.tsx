@@ -15,14 +15,23 @@ export default function FadeInUp({ children, className = "", delay = 0 }: FadeIn
     const el = ref.current;
     if (!el) return;
 
+    // Langsung visible kalau sudah ada di viewport saat halaman load
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setTimeout(() => el.classList.add("visible"), delay);
+          if (delay > 0) {
+            setTimeout(() => el.classList.add("visible"), delay);
+          } else {
+            el.classList.add("visible");
+          }
           observer.unobserve(el);
         }
       },
-      { threshold: 0.1 }
+      {
+        threshold: 0,
+        // rootMargin positif: trigger lebih awal (200px sebelum masuk viewport)
+        rootMargin: "0px 0px 200px 0px",
+      }
     );
 
     observer.observe(el);

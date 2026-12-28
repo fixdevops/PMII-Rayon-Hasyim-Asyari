@@ -31,6 +31,14 @@
     opacity: 1;
     transform: translateY(0);
   }
+  /* Kalau JS belum load / no-JS: tetap tampil */
+  @media (prefers-reduced-motion: reduce) {
+    .fade-up {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
 
   /* Subtle dot grid pattern */
   .dot-grid {
