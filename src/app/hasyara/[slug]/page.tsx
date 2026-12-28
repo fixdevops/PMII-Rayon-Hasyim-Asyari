@@ -63,13 +63,8 @@ export async function generateMetadata(
   const BASE = 'https://pmiirayonhasyimasyari.my.id'
   const pageUrl = `${BASE}/hasyara/${kegiatan.slug ?? slug}`
 
-  // OG image dinamis via /api/og — WA dan platform lain bisa crawl dengan baik
-  const ogParams = new URLSearchParams({
-    judul: kegiatan.judul,
-    ...(kegiatan.deskripsi ? { deskripsi: kegiatan.deskripsi } : {}),
-    ...(kegiatan.foto_url ? { foto: kegiatan.foto_url } : {}),
-  })
-  const ogImageUrl = `${BASE}/api/og?${ogParams.toString()}`
+  // Pakai ?slug= agar URL OG tetap pendek — aman untuk crawler WA
+  const ogImageUrl = `${BASE}/api/og?slug=${encodeURIComponent(kegiatan.slug ?? slug)}`
 
   const desc = kegiatan.deskripsi ?? `Berita dan kegiatan PMII Rayon Hasyim Asy'ari: ${kegiatan.judul}`
 

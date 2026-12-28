@@ -1,14 +1,17 @@
 import { ImageResponse } from 'next/og'
 import { NextRequest } from 'next/server'
+import { supabase } from '@/lib/supabase'
 
-export const runtime = 'edge'
+export const runtime = 'nodejs'
+
+// Fallback: render OG dari params langsung (judul, deskripsi, foto)
+// Utama: render dari slug (lebih pendek URL-nya, aman untuk WA)
 
 const ALLOWED_FOTO_HOSTS = ['ajlsffxxlvnzukevlcna.supabase.co', 'lh3.googleusercontent.com']
 
 function isSafeFotoUrl(url: string): boolean {
   try {
     const u = new URL(url)
-    // Hanya izinkan https
     if (u.protocol !== 'https:') return false
     return ALLOWED_FOTO_HOSTS.some(h => u.hostname === h || u.hostname.endsWith('.' + h))
   } catch { return false }
@@ -17,10 +20,34 @@ function isSafeFotoUrl(url: string): boolean {
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
 
-  const judul = searchParams.get('judul') ?? 'PMII Rayon Hasyim Asy\'ari'
-  const deskripsi = searchParams.get('deskripsi') ?? 'Berita dan kegiatan terkini'
-  const rawFoto = searchParams.get('foto') ?? ''
-  const foto = rawFoto && isSafeFotoUrl(rawFoto) ? rawFoto : ''
+  let judul = searchParams.get('judul') ?? ''
+  let deskripsi = searchParams.get('deskripsi') ?? ''
+  let foto = ''
+
+  const slug = searchParams.get('slug')
+
+  // Mode slug: ambil data dari DB agar URL OG tetap pendek
+  if (slug) {
+    const { data } = await supabase
+      .from('kegiatan')
+      .select('judul, deskripsi, foto_url')
+      .or(`slug.eq.${slug},id.eq.${slug}`)
+      .maybeSingle()
+
+    if (data) {
+      judul = data.judul ?? judul
+      deskripsi = data.deskripsi ?? deskripsi
+      const rawFoto = data.foto_url ?? ''
+      foto = rawFoto && isSafeFotoUrl(rawFoto) ? rawFoto : ''
+    }
+  } else {
+    // Mode lama: baca dari query params (fallback)
+    const rawFoto = searchParams.get('foto') ?? ''
+    foto = rawFoto && isSafeFotoUrl(rawFoto) ? rawFoto : ''
+  }
+
+  if (!judul) judul = "PMII Rayon Hasyim Asy'ari"
+  if (!deskripsi) deskripsi = 'Berita dan kegiatan terkini'
 
   return new ImageResponse(
     (
