@@ -63,8 +63,11 @@ export async function generateMetadata(
   const BASE = 'https://pmiirayonhasyimasyari.my.id'
   const pageUrl = `${BASE}/hasyara/${kegiatan.slug ?? slug}`
 
-  // Pakai ?slug= agar URL OG tetap pendek — aman untuk crawler WA
-  const ogImageUrl = `${BASE}/api/og?slug=${encodeURIComponent(kegiatan.slug ?? slug)}`
+  // Pakai foto_url langsung sebagai og:image — WA crawler bisa akses langsung
+  // tanpa perlu melewati /api/og yang dulu diblokir robots.txt
+  const ogImage = kegiatan.foto_url
+    ? { url: kegiatan.foto_url, alt: kegiatan.judul }
+    : { url: `${BASE}/api/og?slug=${encodeURIComponent(kegiatan.slug ?? slug)}`, width: 1200, height: 630, alt: kegiatan.judul }
 
   const desc = kegiatan.deskripsi ?? `Berita dan kegiatan PMII Rayon Hasyim Asy'ari: ${kegiatan.judul}`
 
@@ -78,14 +81,14 @@ export async function generateMetadata(
       siteName: "PMII Rayon Hasyim Asy'ari",
       type: 'article',
       publishedTime: kegiatan.tanggal,
-      images: [{ url: ogImageUrl, width: 1200, height: 630, alt: kegiatan.judul }],
+      images: [ogImage],
       locale: 'id_ID',
     },
     twitter: {
       card: 'summary_large_image',
       title: kegiatan.judul,
       description: desc,
-      images: [ogImageUrl],
+      images: [ogImage.url],
     },
   }
 }
